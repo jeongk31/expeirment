@@ -1,0 +1,26 @@
+{% extends "global/Page.html" %}
+{{ block title }}<h2 class="fw-bold" style="text-align: center">You have been matched</h2>{{ endblock }}
+
+{{ block content }}
+<div class="container mt-3">
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 15px;">
+        <div class="card-body p-4">
+            <p class="lead">Your role is <b style="color: indigo">{{ role }}</b>.</p>
+            {{ if has_outside }}
+                {{ if is_a }}
+                <div class="alert alert-info">You have an <b>outside option of {{ outside_option }} points</b>: if the demands add up to
+                more than {{ pie }}, you receive {{ outside_option }} points and your partner receives 0. <b>Your partner knows this.</b></div>
+                {{ else }}
+                <div class="alert alert-info">Participant A (your partner) has an <b>outside option of {{ outside_option }} points</b>: if the demands add up to
+                more than {{ pie }}, A receives {{ outside_option }} points and you receive 0. <b>Your partner knows you know this.</b></div>
+                {{ endif }}
+            {{ else }}
+                <p>Neither of you has an outside option: if the demands add up to more than {{ pie }}, both of you get 0.</p>
+            {{ endif }}
+            <p class="mb-0">When you click Next, the chat opens as soon as your partner is ready. You will have about
+            <b>{{ chat_minutes }} minutes</b>.</p>
+        </div>
+    </div>
+    {{ next_button }}
+</div>
+{{ endblock }}

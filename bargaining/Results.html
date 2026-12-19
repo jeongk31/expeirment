@@ -1,0 +1,26 @@
+{% extends "global/Page.html" %}
+{{ block title }}<h2 class="fw-bold" style="text-align: center">Results</h2>{{ endblock }}
+
+{{ block content }}
+<div class="container mt-3">
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 15px;">
+        <div class="card-body p-4">
+            <table class="table w-auto">
+                <tr><td>Your demand</td><td><b>{{ my_demand }}</b></td></tr>
+                <tr><td>Your partner's demand</td><td><b>{{ other_demand }}</b></td></tr>
+                <tr><td>Sum of demands</td><td><b>{{ demand_sum }}</b> (limit {{ pie }})</td></tr>
+            </table>
+            {{ if deal }}
+                <div class="alert alert-success">The demands add up to {{ pie }} or less: <b>deal reached</b>.</div>
+            {{ else }}
+                <div class="alert alert-danger">The demands add up to more than {{ pie }}: <b>no deal</b>.
+                {{ if has_outside }}Participant A receives the outside option of {{ group.outside_option }} points; Participant B receives 0.
+                {{ else }}Both participants receive 0.{{ endif }}</div>
+            {{ endif }}
+            <h4>You earn <span style="color: indigo">{{ points }} points</span>.</h4>
+            <p class="text-muted mb-0">Your earnings: {{ participant.payoff_plus_participation_fee }}</p>
+        </div>
+    </div>
+    <p>Thank you for participating. Please wait for the experimenter's instructions.</p>
+</div>
+{{ endblock }}

@@ -1,0 +1,47 @@
+{% extends "global/Page.html" %}
+{{ block title }}<h2 class="fw-bold" style="text-align: center">Instructions</h2>{{ endblock }}
+
+{{ block content }}
+<div class="container mt-3">
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 15px;">
+        <div class="card-body p-4">
+            <h5 class="fw-bold" style="color: indigo">The task</h5>
+            <ul>
+                <li>You and your partner must divide <b>{{ pie }} points</b>. One of you will be randomly assigned the role <b>Participant A</b> and the other <b>Participant B</b>. You will see your role once you are matched.</li>
+                <li>You first <b>chat freely</b> with your partner for about <b>{{ chat_minutes }} minutes</b>. You may say
+                    anything you like (except sharing personal information, insults or threats).</li>
+                <li>After the chat, each of you <b>privately</b> enters a <b>demand</b>: a whole number from 0 to {{ pie }}.
+                    You cannot see your partner's demand and your partner cannot see yours until both are submitted.</li>
+            </ul>
+
+            <h5 class="fw-bold mt-4" style="color: indigo">Payoffs</h5>
+            <ul>
+                <li>If the two demands <b>add up to {{ pie }} or less</b>, each of you gets <b>exactly what you demanded</b>.</li>
+                <li>If the two demands <b>add up to more than {{ pie }}</b>, there is no deal.
+                {{ if has_outside }}
+                    <b>Participant A receives {{ outside_option }} points and Participant B receives 0 points.</b>
+                {{ else }}
+                    <b>Both of you get 0 points.</b>
+                {{ endif }}
+                </li>
+            </ul>
+
+            {{ if has_outside }}
+            <div class="alert alert-info">
+                <b>Outside option.</b> Participant A has an outside option of <b>{{ outside_option }} points</b>:
+                A is guaranteed {{ outside_option }} points if no deal is reached. <b>Both participants know this.</b>
+            </div>
+            {{ endif }}
+
+            <h5 class="fw-bold mt-4" style="color: indigo">Examples</h5>
+            <ul>
+                <li>Demands of 60 and 40 add up to 100: the first player gets 60 and the second gets 40.</li>
+                <li>Demands of 50 and 30 add up to 80: the first gets 50 and the second gets 30. The remaining 20 points are not paid to anyone.</li>
+                <li>Demands of 70 and 50 add up to 120, more than {{ pie }}: no deal.</li>
+            </ul>
+            <p class="text-muted mb-0">Points are converted to money at the end of the experiment.</p>
+        </div>
+    </div>
+    {{ next_button }}
+</div>
+{{ endblock }}

@@ -1,0 +1,23 @@
+{% extends "global/Page.html" %}
+{{ block title }}
+<div style="text-align: right">
+    <img src="{% static 'images/ssel_logo.png' %}" width="300"/>
+</div>
+<h2 class="fw-bold" style="text-align: center">Bargaining Experiment</h2>
+{{ endblock }}
+
+{{ block content }}
+<div class="container mt-3">
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 15px;">
+        <div class="card-body p-4">
+            <p class="lead">Welcome! In this experiment you are matched with <b>one other participant</b> and the two of you
+            decide together how to split <b>{{ pie }} points</b>.</p>
+            <p>You will talk to your partner in a
+            chat window, so please stay on this page and do not use the back button.</p>
+            <p class="text-muted mb-0">Your chat partner is anonymous. Please do not share your name or any personal
+            information, and no insults or threats.</p>
+        </div>
+    </div>
+    {{ next_button }}
+</div>
+{{ endblock }}

@@ -1,0 +1,85 @@
+{% extends "global/Page.html" %}
+{{ block title }}<h2 class="fw-bold" style="text-align: center">Chat with your partner</h2>{{ endblock }}
+
+{{ block content }}
+<style>
+    .otree-timer { display: none; }  /* we show our own timer; oTree still advances the page at timeout */
+    #chatbox { height: 340px; overflow-y: auto; background: #fcfcfc; border: 1px solid #ddd; border-radius: 10px; padding: 12px; }
+    .msg { margin-bottom: 8px; max-width: 80%; padding: 7px 12px; border-radius: 12px; clear: both; word-wrap: break-word; }
+    .msg.me { background: #dbe4ff; float: right; }
+    .msg.other { background: #eee; float: left; }
+    .msg small { display: block; color: #666; font-size: 0.7rem; }
+    #timer { font-size: 1.4rem; font-weight: bold; }
+    #timer.low { color: #c0392b; }
+</style>
+
+<div class="container mt-2">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+            You are <b style="color: indigo">{{ role }}</b>. Agree on how to split <b>{{ group.pie }} points</b>.
+            {{ if has_outside }}<br>
+            <span class="text-muted">
+            {{ if is_a }}Your outside option if no deal: <b>{{ group.outside_option }} points</b> (your partner knows this).
+            {{ else }}Participant A's outside option if no deal: <b>{{ group.outside_option }} points</b>. You get 0 if no deal.{{ endif }}
+            </span>
+            {{ endif }}
+        </div>
+        <div class="text-end">Time left<br><span id="timer">--:--</span></div>
+    </div>
+
+    <div id="chatbox"></div>
+
+    <div class="input-group mt-3">
+        <input type="text" id="chat-input" class="form-control" maxlength="500" autocomplete="off"
+               placeholder="Type a message and press Enter...">
+        <button type="button" id="send-btn" class="btn btn-primary">Send</button>
+    </div>
+    <p class="text-muted small mt-2">When the timer ends you will automatically move on to submit your private demand.
+    Nobody has to agree on a number in the chat. Only the private demands count.</p>
+</div>
+
+<script>
+    const box = document.getElementById('chatbox');
+    const input = document.getElementById('chat-input');
+    const btn = document.getElementById('send-btn');
+    const timerEl = document.getElementById('timer');
+    let endAt = Date.now() + js_vars.remaining * 1000;
+    let shown = 0;
+
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    function render(log) {
+        for (let i = shown; i < log.length; i++) {
+            const m = log[i];
+            const mine = m.sender === js_vars.my_id;
+            const mm = String(Math.floor(m.t / 60)).padStart(2, '0'), ss = String(Math.floor(m.t % 60)).padStart(2, '0');
+            box.insertAdjacentHTML('beforeend',
+                `<div class="msg ${mine ? 'me' : 'other'}"><small>${mine ? 'You' : 'Partner'} · ${mm}:${ss}</small>${esc(m.text)}</div>`);
+        }
+        if (log.length > shown) { shown = log.length; box.scrollTop = box.scrollHeight; }
+    }
+
+    function liveRecv(data) { if (data.log) render(data.log); }
+
+    function send() {
+        const text = input.value.trim();
+        if (!text || Date.now() > endAt) return;
+        liveSend({type: 'send', text: text});
+        input.value = '';
+        input.focus();
+    }
+    btn.addEventListener('click', send);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+
+    function tick() {
+        const left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+        timerEl.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+        timerEl.classList.toggle('low', left <= 30);
+        if (left <= 0) { input.disabled = true; btn.disabled = true; }
+    }
+    setInterval(tick, 500);
+    tick();
+
+    document.addEventListener('DOMContentLoaded', () => { liveSend({type: 'load'}); input.focus(); });
+</script>
+{{ endblock }}

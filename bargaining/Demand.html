@@ -1,0 +1,39 @@
+{% extends "global/Page.html" %}
+{{ block title }}<h2 class="fw-bold" style="text-align: center">Your private demand</h2>{{ endblock }}
+
+{{ block content }}
+<div class="container mt-3">
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 15px;">
+        <div class="card-body p-4">
+            <p>You are <b style="color: indigo">{{ role }}</b>. Enter how many of the <b>{{ pie }} points</b> you demand (0 to {{ pie }}).</p>
+            <ul>
+                <li>If your demand and your partner's demand <b>add up to {{ pie }} or less</b>, each of you gets what you demanded.</li>
+                <li>If they add up to <b>more than {{ pie }}</b>:
+                    {{ if has_outside }}
+                        {{ if is_a }}you get your outside option of <b>{{ group.outside_option }} points</b> and your partner gets 0.
+                        {{ else }}you get 0 and Participant A gets the outside option of <b>{{ group.outside_option }} points</b>.{{ endif }}
+                    {{ else }}both of you get <b>0</b>.{{ endif }}
+                </li>
+            </ul>
+            <div class="input-group input-group-lg mb-2" style="max-width: 320px;">
+                <input type="number" name="demand" class="form-control" min="0" max="{{ pie }}" step="1" required autofocus>
+                <span class="input-group-text">points</span>
+            </div>
+            {{ if form.demand.errors }}<div class="alert alert-danger">{{ form.demand.errors.0 }}</div>{{ endif }}
+            <p class="text-muted small">Your demand is private. Your partner will not see it until the results.</p>
+        </div>
+    </div>
+
+    <details class="mb-4">
+        <summary class="text-muted">Show the chat again</summary>
+        <div class="p-3 mt-2" style="background:#fcfcfc; border:1px solid #ddd; border-radius:10px; max-height:260px; overflow-y:auto;">
+            {{ for m in chat }}
+                <div><b>{{ if m.sender == player.id_in_group }}You{{ else }}Partner{{ endif }}:</b> {{ m.text }}</div>
+            {{ empty }}
+                <i>No messages were sent.</i>
+            {{ endfor }}
+        </div>
+    </details>
+    {{ next_button }}
+</div>
+{{ endblock }}
